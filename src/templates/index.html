@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Varastot</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; color: #18231f; background: #f3f6f4; }
+      body { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+      h1, h2, p { margin-top: 0; }
+      .intro { color: #53625b; }
+      .panel, .warehouse { background: white; border: 1px solid #dce5df; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+      .warehouse { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; }
+      .warehouse h2 { margin-bottom: .25rem; }
+      .balance { color: #53625b; margin: 0; }
+      .forms { display: flex; flex-wrap: wrap; gap: .75rem; }
+      form { display: flex; gap: .5rem; flex-wrap: wrap; }
+      label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+      input { box-sizing: border-box; width: 100%; min-width: 110px; padding: .55rem; border: 1px solid #bdcbc2; border-radius: 6px; }
+      button { align-self: end; border: 0; border-radius: 6px; padding: .6rem .85rem; background: #176b4b; color: white; cursor: pointer; }
+      .remove button { background: #963f37; }
+      .notice { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; background: #e5f4eb; }
+      .notice.error { background: #fae9e6; }
+      .empty { color: #53625b; padding: 1rem 0; }
+      @media (max-width: 640px) { .warehouse { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Varastot</h1>
+      <p class="intro">Luo varastoja ja seuraa niiden saldoa.</p>
+    </header>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <section class="panel" aria-labelledby="create-heading">
+      <h2 id="create-heading">Luo uusi varasto</h2>
+      <form action="{{ url_for('create_warehouse') }}" method="post">
+        <label>Nimi
+          <input name="name" required maxlength="100" autocomplete="off">
+        </label>
+        <label>Tilavuus
+          <input name="volume" type="number" min="0.01" step="any" required>
+        </label>
+        <button type="submit">Luo varasto</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="warehouses-heading">
+      <h2 id="warehouses-heading">Varastoluettelo</h2>
+      {% if warehouses %}
+        {% for warehouse_id, warehouse in warehouses %}
+          <article class="warehouse">
+            <div>
+              <h2>{{ warehouse.name }}</h2>
+              <p class="balance">Saldo: {{ '%g'|format(warehouse.storage.saldo) }} / {{ '%g'|format(warehouse.storage.tilavuus) }} · Tilaa jäljellä: {{ '%g'|format(warehouse.storage.paljonko_mahtuu()) }}</p>
+            </div>
+            <div class="forms">
+              <form action="{{ url_for('update_stock', warehouse_id=warehouse_id, action='add') }}" method="post">
+                <label>Lisää määrä
+                  <input name="amount" type="number" min="0.01" step="any" required>
+                </label>
+                <button type="submit">Lisää</button>
+              </form>
+              <form class="remove" action="{{ url_for('update_stock', warehouse_id=warehouse_id, action='remove') }}" method="post">
+                <label>Poista määrä
+                  <input name="amount" type="number" min="0.01" step="any" required>
+                </label>
+                <button type="submit">Poista</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty">Varastoja ei ole vielä luotu.</p>
+      {% endif %}
+    </section>
+  </body>
+</html>
