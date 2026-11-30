@@ -1,6 +1,6 @@
 """Demo program showing how the warehouse storage behaves."""
 
-from varasto import Varasto
+from src.varasto import Varasto
 
 
 def print_storage_state(label, storage):

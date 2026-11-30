@@ -1,7 +1,7 @@
 """Unit tests for the warehouse storage behavior."""
 
 import unittest
-from varasto import Varasto
+from src.varasto import Varasto
 
 
 class TestVarasto(unittest.TestCase):
