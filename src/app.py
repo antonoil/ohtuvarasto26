@@ -51,12 +51,18 @@ def create_app():
         warehouses = application.config["WAREHOUSES"]
         if warehouse_id not in warehouses:
             abort(404)
-        if action not in ("add", "remove"):
+        if action not in ("add", "remove", "set"):
             abort(404)
 
-        amount = _positive_number(request.form.get("amount", ""))
+        amount_parser = (
+            _nonnegative_number if action == "set" else _positive_number
+        )
+        amount = amount_parser(request.form.get("amount", ""))
         if amount is None:
-            flash("Anna positiivinen määrä.", "error")
+            if action == "set":
+                flash("Anna nolla tai positiivinen saldo.", "error")
+            else:
+                flash("Anna positiivinen määrä.", "error")
             return redirect(url_for("index"))
 
         warehouse = warehouses[warehouse_id]
@@ -64,10 +70,17 @@ def create_app():
             warehouse["storage"].lisaa_varastoon(amount)
             message = f"Varastoon {warehouse['name']} lisättiin tavaraa."
             flash(message, "success")
-        else:
+        elif action == "remove":
             removed = warehouse["storage"].ota_varastosta(amount)
             message = f"Varastosta {warehouse['name']} poistettiin {removed:g}."
             flash(message, "success")
+        elif amount > warehouse["storage"].tilavuus:
+            flash("Saldo ei voi ylittää varaston tilavuutta.", "error")
+        else:
+            warehouse["storage"].saldo = amount
+            flash(
+                f"Varaston {warehouse['name']} saldo päivitettiin.", "success"
+            )
         return redirect(url_for("index"))
 
     return application
@@ -80,6 +93,17 @@ def _positive_number(value):
     except (TypeError, ValueError):
         return None
     if not math.isfinite(number) or number <= 0:
+        return None
+    return number
+
+
+def _nonnegative_number(value):
+    """Parse a finite nonnegative number, returning None for invalid input."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number) or number < 0:
         return None
     return number
 

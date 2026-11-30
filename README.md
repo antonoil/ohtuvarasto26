@@ -12,7 +12,7 @@ uv run flask --app src.app run --debug
 ```
 
 Käyttöliittymässä voi luoda useita nimettyjä varastoja, tarkastella niiden
-saldoja sekä lisätä ja poistaa tavaraa. Varastot säilyvät sovelluksen muistissa
-käynnissäolon ajan.
+saldoja, lisätä ja poistaa tavaraa sekä asettaa saldon suoraan. Varastot
+säilyvät sovelluksen muistissa käynnissäolon ajan.
 
 Testit suoritetaan komennolla `uv run pytest`.

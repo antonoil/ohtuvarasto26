@@ -72,6 +72,31 @@ def test_stock_can_be_added_and_removed(web_client):
     assert "Saldo: 5 / 10" in response.get_data(as_text=True)
 
 
+def test_warehouse_balance_can_be_set_directly(web_client):
+    """The current stock can be replaced, including setting it to zero."""
+    web_client.post("/warehouses", data={"name": "Päähalli", "volume": "10"})
+
+    web_client.post("/warehouses/1/set", data={"amount": "7.5"})
+    response = web_client.get("/")
+    assert "Saldo: 7.5 / 10" in response.get_data(as_text=True)
+
+    web_client.post("/warehouses/1/set", data={"amount": "0"})
+    response = web_client.get("/")
+    assert "Saldo: 0 / 10" in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("amount", ["-1", "11", "nan", "nope"])
+def test_invalid_direct_balance_does_not_change_stock(web_client, amount):
+    """A direct balance must be finite and within warehouse capacity."""
+    web_client.post("/warehouses", data={"name": "Päähalli", "volume": "10"})
+    web_client.post("/warehouses/1/add", data={"amount": "4"})
+
+    web_client.post("/warehouses/1/set", data={"amount": amount})
+
+    response = web_client.get("/")
+    assert "Saldo: 4 / 10" in response.get_data(as_text=True)
+
+
 def test_stock_operations_validate_amounts(web_client):
     """Invalid quantities are rejected without modifying stock."""
     web_client.post("/warehouses", data={"name": "Päähalli", "volume": "10"})

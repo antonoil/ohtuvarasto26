@@ -14,6 +14,7 @@
       .warehouse h2 { margin-bottom: .25rem; }
       .balance { color: #53625b; margin: 0; }
       .forms { display: flex; flex-wrap: wrap; gap: .75rem; }
+      .forms form { align-items: end; }
       form { display: flex; gap: .5rem; flex-wrap: wrap; }
       label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
       input { box-sizing: border-box; width: 100%; min-width: 110px; padding: .55rem; border: 1px solid #bdcbc2; border-radius: 6px; }
@@ -69,6 +70,12 @@
                   <input name="amount" type="number" min="0.01" step="any" required>
                 </label>
                 <button type="submit">Poista</button>
+              </form>
+              <form action="{{ url_for('update_stock', warehouse_id=warehouse_id, action='set') }}" method="post">
+                <label>Aseta saldo
+                  <input name="amount" type="number" min="0" max="{{ warehouse.storage.tilavuus }}" step="any" required>
+                </label>
+                <button type="submit">Päivitä saldo</button>
               </form>
             </div>
           </article>
